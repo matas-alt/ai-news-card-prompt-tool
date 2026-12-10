@@ -82,9 +82,9 @@
 </head>
 <body>
 <main class="shell">
-<header class="hero"><p class="eyebrow">AI NEWS CARD WORKFLOW</p><h1>AI 新聞稿圖卡</h1><p class="hero-copy">把一篇新聞稿，先整理成適合閱讀與分享的圖卡腳本，再套用一致的視覺風格，可依需求切換 ChatGPT 或 Google AI Mode 使用。</p></header>
+<header class="hero"><p class="eyebrow">AI NEWS CARD WORKFLOW</p><h1>AI 新聞稿圖卡</h1><p class="hero-copy">把一篇新聞稿，先整理成適合閱讀與分享的圖卡腳本，再套用一致的視覺風格，可依需求切換 ChatGPT、Google AI Mode 或 Gemini 使用。</p></header>
 <nav class="quick-nav" aria-label="手機版快速導覽"><span>快速前往</span><a href="#prompt2Title">Prompt 2</a><a href="#mascotTitle">人物模組</a><a href="#dogTitle">緝毒犬模組</a></nav>
-<section class="platform-panel" aria-labelledby="platformTitle"><div class="platform-head"><h2 id="platformTitle">選擇 AI 平台</h2><p>切換後會自動載入適合該平台的 Prompt 1 與 Prompt 2。</p></div><div class="platform-control"><label><span class="sr-only">AI 平台</span><select id="platformSelect"><option value="chatgpt">ChatGPT</option><option value="google" selected>Google AI Mode</option></select></label><div id="platformPreview" class="platform-preview">目前模式：<strong>Google AI Mode 精簡版 Prompt</strong></div></div></section><section class="agency-panel" aria-labelledby="agencyTitle"><div class="agency-head"><h2 id="agencyTitle">選擇製作單位</h2><p>選擇後會自動更新 Prompt 2 的底部署名。</p></div><div class="agency-control"><label><span class="sr-only">製作單位</span><select id="agencySelect"><option value="高雄關">高雄關</option><option value="關務署">關務署</option><option value="臺中關">臺中關</option><option value="臺北關">臺北關</option><option value="基隆關">基隆關</option></select></label><div id="agencyPreview" class="agency-preview">圖卡底部署名：<strong>財政部關務署高雄關 製作</strong></div></div></section>
+<section class="platform-panel" aria-labelledby="platformTitle"><div class="platform-head"><h2 id="platformTitle">選擇 AI 平台</h2><p>切換後會自動載入適合該平台的 Prompt 1 與 Prompt 2。</p></div><div class="platform-control"><label><span class="sr-only">AI 平台</span><select id="platformSelect"><option value="chatgpt">ChatGPT</option><option value="google" selected>Google AI Mode</option><option value="gemini">Gemini</option></select></label><div id="platformPreview" class="platform-preview">目前模式：<strong>Google AI Mode 精簡版 Prompt</strong></div></div></section><section class="agency-panel" aria-labelledby="agencyTitle"><div class="agency-head"><h2 id="agencyTitle">選擇製作單位</h2><p>選擇後會自動更新 Prompt 2 的底部署名。</p></div><div class="agency-control"><label><span class="sr-only">製作單位</span><select id="agencySelect"><option value="高雄關">高雄關</option><option value="關務署">關務署</option><option value="臺中關">臺中關</option><option value="臺北關">臺北關</option><option value="基隆關">基隆關</option></select></label><div id="agencyPreview" class="agency-preview">圖卡底部署名：<strong>財政部關務署高雄關 製作</strong></div></div></section>
 
 <section class="style-lab" aria-labelledby="styleLabTitle"><div class="style-lab-head"><h2 id="styleLabTitle">設定圖卡呈現方式</h2><p>先選常見適用情況，系統會帶入建議版型與視覺風格；仍可自行調整。</p></div><h3 class="preset-title">常見適用情況</h3><div id="stylePresets" class="style-presets" role="group" aria-label="常見適用情況"></div><div id="styleColumns" class="style-columns"></div><p id="styleSelectionNote" class="style-selection-note" aria-live="polite">選擇一種適用情況，或交由 AI 自動判斷。</p><div class="style-actions"><button id="applyStyle" class="button apply-style" type="button">套用圖卡設定至 Prompt 2</button><button id="clearStyles" class="button clear-style" type="button">恢復自動判斷</button></div><div id="settingsSummary" class="settings-summary" aria-live="polite"></div></section>
 <section class="grid" aria-label="Prompt 清單">
@@ -1142,7 +1142,7 @@ const GOOGLE_DEFAULT1=`你是一位專精於「政府公部門社群圖卡」的
 
 【請在下方貼上新聞稿內容】`;
 
-const GOOGLE_DEFAULT2=`請使用「Nano BANANA 2 生成圖片」功能，嚴格依照 Prompt 1 所建立的【圖卡版面槽位腳本】與下列指定風格，生成一張 16:9 橫式政府宣導圖卡。
+const GOOGLE_DEFAULT2=`請使用「Nano BANANA 3 生成圖片」功能，嚴格依照 Prompt 1 所建立的【圖卡版面槽位腳本】與下列指定風格，生成一張 16:9 橫式政府宣導圖卡。
 
 【已套用的圖卡風格】
 【填入希望的圖卡風格】
@@ -1248,11 +1248,11 @@ const liveStatus=document.querySelector('#liveStatus'),settingsSummary=document.
 const applyStyleButton=document.querySelector('#applyStyle');
 let stylesPending=false;
 let currentPlatform=localStorage.getItem(prefix+'platform')||'google';
-if(currentPlatform!=='chatgpt'&&currentPlatform!=='google') currentPlatform='google';
-let currentPreset=currentPlatform==='google'?'g_auto':'auto';
+if(!['chatgpt','google','gemini'].includes(currentPlatform)) currentPlatform='google';
+let currentPreset=currentPlatform!=='chatgpt'?'g_auto':'auto';
 
-function getActiveGroups(){return currentPlatform==='google'?GOOGLE_GROUPS:CHATGPT_GROUPS}
-function getActivePresets(){return currentPlatform==='google'?GOOGLE_PRESETS:CHATGPT_PRESETS}
+function getActiveGroups(){return currentPlatform!=='chatgpt'?GOOGLE_GROUPS:CHATGPT_GROUPS}
+function getActivePresets(){return currentPlatform!=='chatgpt'?GOOGLE_PRESETS:CHATGPT_PRESETS}
 
 function announce(message){liveStatus.textContent='';requestAnimationFrame(()=>{liveStatus.textContent=message})}
 function store(key,value){try{localStorage.setItem(key,value);return true}catch(error){announce('無法儲存至瀏覽器，請確認瀏覽器儲存空間或隱私設定。');return false}}
@@ -1260,11 +1260,12 @@ function setPreview(container,prefixText,strongText){container.replaceChildren(d
 
 const platformMap={
 chatgpt:{label:'ChatGPT 完整版 Prompt',openLabel:'開啟 ChatGPT ↗',url:'https://chatgpt.com/',defaults:[DEFAULT1,DEFAULT2]},
+gemini:{label:'Gemini 精簡版 Prompt',openLabel:'開啟 Gemini ↗',url:'https://gemini.google.com/',defaults:[GOOGLE_DEFAULT1.replace('「Google AI 生圖模型」','「Gemini 生圖模型」'),GOOGLE_DEFAULT2]},
 google:{label:'Google AI Mode 精簡版 Prompt',openLabel:'開啟 Google AI Mode ↗',url:'https://www.google.com/ai',defaults:[GOOGLE_DEFAULT1,GOOGLE_DEFAULT2]}
 };
 
 const prompt1Revision='2026-08-28-banana-ui-15';
-const googlePrompt2Revision='2026-08-28-banana-ui-15';
+const googlePrompt2Revision='2026-12-10-banana-3';
 const chatgptPrompt2Revision='2026-08-31-chatgpt-posture-v5';
 
 function promptKey(id,platform=currentPlatform){return prefix+platform+':'+id}
@@ -1274,8 +1275,21 @@ function saveCurrentPrompts(){
   if(p2.value && p2.value.trim() !== '') store(promptKey('prompt2'), p2.value);
 }
 
-// 將目前選擇的性別與服裝同步至兩種平台的 Prompt 2。
+// 依目前平台與人物選擇同步 Prompt 1，保留使用者其餘內容。
+function syncPrompt1Settings(save=true){
+  const modelNames={chatgpt:'ChatGPT 生圖模型',google:'Google AI 生圖模型',gemini:'Gemini 生圖模型'};
+  let txt=p1.value.replace(/適合「(?:Google AI|Gemini|ChatGPT) 生圖模型」繪製/g,`適合「${modelNames[currentPlatform]}」繪製`);
+  const gender=MASCOT_CONFIG.elements.gender.value;
+  const uniform=MASCOT_CONFIG.elements.uniform.value;
+  const data=MASCOT_LIBRARY[gender]?.[uniform];
+  if(data) txt=txt.replace(/^• 主角色：Q 版海關.*$/m,`• 主角色：Q 版海關${data.prompt}`);
+  p1.value=txt;
+  if(save) store(promptKey('prompt1'),txt);
+}
+
+// 將目前選擇的性別與服裝同步至 Prompt 1 與 Prompt 2。
 function applyMascotToPrompt(save=true){
+  syncPrompt1Settings(save);
   if(!p2 || !MASCOT_CONFIG.elements.gender || !MASCOT_CONFIG.elements.uniform) return;
   const gender=MASCOT_CONFIG.elements.gender.value;
   const uniform=MASCOT_CONFIG.elements.uniform.value;
@@ -1322,8 +1336,10 @@ function loadPlatformPrompts(platform){
     p1.value = savedP1;
   }
   
-  const p2RevKey = platform === 'google' ? prefix + 'google-prompt2-revision' : prefix + 'chatgpt-prompt2-revision';
-  const targetRev = platform === 'google' ? googlePrompt2Revision : chatgptPrompt2Revision;
+  syncPrompt1Settings();
+
+  const p2RevKey = prefix + platform + '-prompt2-revision';
+  const targetRev = platform !== 'chatgpt' ? googlePrompt2Revision : chatgptPrompt2Revision;
   const savedP2 = savedPrompt('prompt2', platform);
   
   if (!savedP2 || savedP2.trim() === '' || localStorage.getItem(p2RevKey) !== targetRev) {
@@ -1340,9 +1356,11 @@ const cfg=platformMap[currentPlatform];
 platformSelect.value=currentPlatform;
 setPreview(platformPreview,'目前模式：',cfg.label);
 openAIPlatform.textContent=cfg.openLabel;
-document.querySelector('.hero-copy').textContent=currentPlatform==='google'
+document.querySelector('.hero-copy').textContent=currentPlatform==='gemini'
+?'目前使用 Gemini 精簡版 Prompt：先貼上參考圖片，再依序使用 Prompt 1 與 Prompt 2 製作圖卡。'
+:currentPlatform==='google'
 ?'目前使用 Google AI Mode 精簡版 Prompt：執行 Prompt 2 前，請先在 AI Mode 選擇「圖片」→「建立圖片」。'
-:'把一篇新聞稿先整理成圖卡腳本，再套用視覺風格生成單張圖卡；也可切換 Google AI Mode 精簡版。';
+:'把一篇新聞稿先整理成圖卡腳本，再套用視覺風格生成單張圖卡；也可切換 Google AI Mode 或 Gemini 精簡版。';
 }
 
 const agencySelect=document.querySelector('#agencySelect'),agencyPreview=document.querySelector('#agencyPreview');
@@ -1474,7 +1492,7 @@ return activePresets.find(p=>p.id===currentPreset)||activePresets[0];
 function updateNote(){
 const p=activePreset(),s=selected();
 note.classList.remove('warning');
-if(currentPlatform==='google'){
+if(currentPlatform!=='chatgpt'){
 note.textContent=`適用情境：${p.content} ｜ 畫面結構：${labelFor(s.layout)} ｜ 美術風格：${labelFor(s.tone)}`;
 }else{
 note.textContent=`適用情況：${p.content} ｜ 建議版型：${labelFor(s.layout)} ｜ 視覺語氣：${labelFor(s.tone)}`;
@@ -1489,7 +1507,7 @@ settingsSummary.textContent=`${platformMap[currentPlatform].label} ｜ ${agencyM
 
 function styleText(){
 const p=activePreset(),s=selected();
-if(currentPlatform==='google'){
+if(currentPlatform!=='chatgpt'){
 const layoutSpec=GOOGLE_LAYOUT_SPECS[s.layout]||GOOGLE_LAYOUT_SPECS['GL01'];
 const toneSpec=GOOGLE_TONE_SPECS[s.tone]||GOOGLE_TONE_SPECS['GV01'];
 return `• 適用情境：${p.content}\n${layoutSpec}\n${toneSpec}\n• 視覺對比原則：如涉及兩者比較，請使用明確圓形「VS」標籤或「紅色 ✖ / 綠色 ✔」，嚴禁使用「≠」不等於符號。`;
@@ -1546,7 +1564,7 @@ store(prefix+'platform',currentPlatform);
 loadPlatformPrompts(currentPlatform);
 applyAgency(false);
 updatePlatformUI();
-currentPreset=currentPlatform==='google'?'g_auto':'auto';
+currentPreset=currentPlatform!=='chatgpt'?'g_auto':'auto';
 renderPresets();
 renderGroups();
 applyStyle(false, false);
@@ -1562,6 +1580,7 @@ const id=button.dataset.reset;
 if(!window.confirm(`確定要將 ${id==='prompt1'?'Prompt 1':'Prompt 2'} 恢復為目前平台的預設內容嗎？`)) return;
 const target=id==='prompt1'?p1:p2;
 target.value=platformMap[currentPlatform].defaults[id==='prompt1'?0:1];
+if(id==='prompt1') syncPrompt1Settings(false);
 if(id==='prompt2'){applyAgency(false);applyStyle(false,false);applyMascotToPrompt(false)}
 store(promptKey(id),target.value);
 announce(`${id==='prompt1'?'Prompt 1':'Prompt 2'} 已恢復預設內容。`);
